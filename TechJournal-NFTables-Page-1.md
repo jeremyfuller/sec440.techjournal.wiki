@@ -10,3 +10,6 @@ IP: 10.0.0.7
 
 Sudo Access: **Required**
 
+Distro:Ubuntu release 16.04
+
+Kernel Version: 4.4.0
