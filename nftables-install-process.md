@@ -6,7 +6,7 @@ Once you have a system that meets the requirements to properly use nftables the 
 
 * systemctl enable nftables.service
 
-##  If you want to save your iptables rules you cant use the following commands, but again this is dependant ont he translate package working
+##  If you want to save your iptables rules you cant use the following commands, but again this is dependent on the translate package working
 iptables-save > fwrules.txt
 cat fwrules.txt
 iptables-restore-translate -f fwrules.txt
