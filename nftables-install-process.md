@@ -6,8 +6,14 @@ Once you have a system that meets the requirements to properly use nftables the 
 
 * systemctl enable nftables.service
 
-##  If you want to save your iptables rules you cant use the following commands, but again this is dependent on the translate package working
+##  If you want to save your iptables rules you can use the following commands, but again this is dependent on the translate package working. 
+Also technically iptables and nftables can coexist, but they share priority in an "either-or" relationship so if one of them has a port blocked, the port will be blocked.
+
+
 iptables-save > fwrules.txt
+
 cat fwrules.txt
+
 iptables-restore-translate -f fwrules.txt
+
 iptables-restore-translate -f fwrules.txt > ruleset.nft
