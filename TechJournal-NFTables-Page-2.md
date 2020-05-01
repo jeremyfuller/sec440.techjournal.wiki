@@ -35,6 +35,8 @@ The next step is to create some sets, these act like arrays within the config wh
 # Now lets start filling out out config file
 
 The first thing we are going to do is create a set for any black list ip's we want to be unable to connect
+
+## An important note is any where you put {} you need to have "_backslash_;" before the closing bracket github isnt good at showing this unfortunately
 * nft add set inet firewall blacklist { type ipv4_addr\; }
 
 Now make the following set tcp_open_ports
