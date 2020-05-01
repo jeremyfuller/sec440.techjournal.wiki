@@ -25,7 +25,6 @@ table firewall {
                 ip saddr @blacklist drop
                 iif { lo, $internal } accept
         tcp dport @tcp_open_ports accept
-        udp dport @udp_open_ports accept
 
                 reject
         }
