@@ -23,30 +23,71 @@ Much like in vyos the chains have a priority list to them, and they are read by 
 
 nft add table _table_type_  _tablename_
 
- for mine I choose inet which is a type which covers ipv4 and ipv6 and name of test
-* nft add table inet test
-* nft add set inet test clients{ type ipv4_addr \; flags tiemout\;}
+ for mine I choose inet which is a type which covers ipv4 and ipv6 and name of firewall
 
-This process is called making a set, in this case the set is called clients 
+* nft add table inet firewall
 
-# Now lets add some addresses to the list that we will allow traffic later
+The next step is to create some sets, these act like arrays within the config which can store data like address or packet types, we are going to use this capability to allow a service like ssh through the firewall.
 
-* nft add element inet test clients { _ipyouwant_ _flagtime_ }
-This will add the ip to a list, we can now add rules that specify what communication we want from the ip
+* nft add set inet firewall 
+* nft list table inet firewall
 
-Just like in vyos we need to set our default policy, this is also an opportunity to create our first chain
+# Now lets start filling out out config file
 
-* nft add chain inet test input {type filter hook input priority 0 \; policy drop\;}
+The first thing we are going to do is create a set for any black list ip's we want to be unable to connect
+* nft add set inet firewall blacklist { type ipv4_addr\; }
 
-this acts as basically a top level rule saying the default action when packets are received on the system is to drop them
+Now make the following set tcp_open_ports
 
-* nft add rule inet test input lif lo accept
+* nft add set inet firewall tcp_open_ports { type inet_service\; }
 
-"lo" is the local interface on the machine
+Now lets populate this set with a service so that later we can call back to it to allow an ssh connection
 
-* nft add rule inet filter input ct state established,related
+* nft add element inet firewall tcp_open_ports { ssh }
 
-this is basically an accept allow outbound rule
+## Ok now that we are done with sets lets move onto chains
+
+Chains are just containers for rules usually you would want to categorize them
+
+For us we are gonna need chains for incomming traffic, forwarded traffic and outgoing traffic
+
+* nft add chain inet firewall incomming { type filter hook input priority 0\; }
+
+ That just creates a chain now we are going to be adding rules to it
+
+* nft add rule inet firewall incomming ct state established ,related accept
+* nft add rule inet firewall incomming ct state invalid drop
+* nft add rule inet firewall incomming ip saddr @blacklist drop
+* nft add rule inet firewall incomming iif { lo, $internal\; } accept
+* nft add rule inet firewall incomming tcp dport @tcp_open_ports accept
+* nft add rule inet firewall incomming reject
+
+The last line is so that if it doesn't meet any of the above requirements its an auto reject
+
+Now make a chain for forwarded info
+* nft add chain inet firewall forwarded { type filter hook input priority 0\; }
+* nft add rule inet firewall forwarded iif $external oif $internal ct state established,related accept
+* nft add rule inet firewall forwarded iif $internal oif $external accept
+
+Now lastly for out going
+
+* nft add chain inet firewall outgoing { type filter hook input priority 0\; }
+
+All outgoing traffic is allowed so no need to add rules
+
+# Last Step
+
+now you will need to got to the conf file located at /etc/nftables.conf and add these lines to the top, i dont know the syntax for added them by cli.
+
+define external = eth0
+
+define internal = eth1
+
+flush ruleset
+
+
+
+
 
 
 
