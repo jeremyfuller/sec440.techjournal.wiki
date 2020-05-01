@@ -40,11 +40,11 @@ Just like in vyos we need to set our default policy, this is also an opportunity
 
 this acts as basically a top level rule saying the default action when packets are received on the system is to drop them
 
-nft add rule inet test input lif lo accept
+* nft add rule inet test input lif lo accept
 
 "lo" is the local interface on the machine
 
-nft add rule inet filter input ct state established,related
+* nft add rule inet filter input ct state established,related
 
 this is basically an accept allow outbound rule
 
